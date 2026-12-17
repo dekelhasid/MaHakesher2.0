@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b3a57">
+  <title>ארגז חול | מה הקשר?</title>
+  <link rel="stylesheet" href="css/game.css">
+  <style>
+    .sandbox-notice{max-width:680px;margin:0 auto 22px;padding:15px 18px;border:1px solid #d7d4cc;border-radius:9px;background:#fff;text-align:right}.sandbox-notice p{margin:6px 0 0;color:#52616c}.sandbox-notice.invalid{border-color:#d88b8b;background:#fff7f6}.sandbox-notice.invalid h2{color:#a13b3b}.pin-card{max-width:410px;margin:70px auto;padding:26px;border:1px solid #d7d4cc;border-radius:10px;background:#fff;text-align:right}.pin-card h1{margin-top:0}.pin-card label{display:grid;gap:7px;font-weight:700}.pin-card input{padding:11px;border:1px solid #b8b5ac;border-radius:6px;font:inherit;direction:ltr}.pin-card button{margin-top:15px;width:100%}.pin-error{min-height:1.35em;color:#a13b3b}.word-preview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}.word-preview span{border:1px solid #d7d4cc;border-radius:6px;padding:9px;min-height:40px;background:#fff}.word-preview span.empty{color:#8b959a;font-style:italic}@media(max-width:620px){.word-preview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead"><a class="brand" href="index.html">מה הקשר?</a><div class="header-actions"><a class="text-button" href="admin.html">ניהול חידות</a></div></header>
+    <section id="pin-card" class="pin-card">
+      <h1>ארגז חול</h1>
+      <p>הזינו את הקוד שנקבע בעמוד הניהול כדי לצפות בטיוטה.</p>
+      <form id="pin-form"><label for="sandbox-pin">קוד כניסה<input id="sandbox-pin" inputmode="numeric" autocomplete="off" minlength="4" maxlength="12" pattern="[0-9]{4,12}" required></label><p id="pin-error" class="pin-error" role="alert"></p><button class="primary" type="submit">כניסה</button></form>
+    </section>
+    <div id="sandbox-content" hidden>
+      <section class="intro"><p class="eyebrow">טיוטה — ארגז חול</p><h1 id="puzzle-title">טיוטה</h1></section>
+      <section id="sandbox-notice" class="sandbox-notice"><h2 id="sandbox-heading"></h2><p id="sandbox-copy"></p></section>
+      <section id="solved-rows" class="solved-rows" aria-label="קבוצות שנפתרו"></section>
+      <section id="board" class="board" aria-label="לוח המילים"></section>
+      <section id="preview-groups" hidden></section>
+      <section id="game-controls" class="game-controls" aria-label="פעולות משחק">
+        <p id="game-status" class="status game-status" role="status" aria-live="polite">בחרו ארבע מילים שיש ביניהן קשר.</p>
+        <div class="mistake-meter" aria-label="טעויות"><span>טעויות</span><div id="mistakes" class="pips"></div></div>
+        <div class="control-row"><button class="secondary" id="shuffle-button" type="button">ערבוב</button><button class="secondary" id="clear-button" type="button">ניקוי</button><button class="secondary" id="hint-button" type="button">רמז</button><button class="primary" id="submit-button" type="button" disabled>שליחה</button></div>
+      </section>
+      <section id="result-panel" class="result-panel" hidden><h2 id="result-title"></h2><p id="result-copy"></p><div class="result-actions"><button id="new-game-button" class="secondary" type="button">שחקו שוב</button></div></section>
+    </div>
+  </main>
+  <script src="js/firebase-config.js"></script>
+  <script type="module" src="js/sandbox.js"></script>
+</body>
+</html>

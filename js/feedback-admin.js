@@ -39,7 +39,7 @@ async function loadResults() {
         .sort((a, b) => String(b.finishedAt || '').localeCompare(String(a.finishedAt || '')));
       return { puzzleId, number: Number(puzzle.number || 0), title: puzzle.title || 'חידה ללא כותרת', entries };
     }));
-    const visibleGroups = groups.filter(group => group.entries.length).sort((a, b) => a.number - b.number || a.puzzleId.localeCompare(b.puzzleId));
+    const visibleGroups = groups.filter(group => group.entries.length).sort((a, b) => b.number - a.number || b.puzzleId.localeCompare(a.puzzleId));
     if (!visibleGroups.length) { target.innerHTML = '<p class="empty">עדיין אין תוצאות של שחקנים בעלי שם.</p>'; return; }
     visibleGroups.forEach(group => {
       const card = document.createElement('article'); card.className = 'puzzle-item results-puzzle';

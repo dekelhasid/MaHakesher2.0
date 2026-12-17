@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>יצירת חידה | מה הקשר?</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <style>
+    .create-shell{width:min(100% - 32px,1080px);margin:32px auto}.create-shell .editor{margin-bottom:0}.create-intro{max-width:760px;margin:0 auto 22px}.create-intro h1{margin:0 0 8px}.create-intro p{margin:0;color:var(--muted)}.name-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;padding:12px 14px;background:#eaf2f7;border:1px solid #d2e1ea;border-radius:7px}.name-bar p{margin:0}.name-bar strong{color:#173d5c}.create-status{min-height:1.45em;margin:15px 0 0;font-weight:700}.create-status.error{color:#a13b3b}.hint-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.hint-fields label{display:block;font-weight:700;font-size:.9rem}.hint-fields input{display:block;width:100%;margin-top:6px;border:1px solid #c8c6bd;border-radius:5px;padding:11px;font:inherit;background:white}.dialog-close{position:absolute;top:8px;left:10px;border:0;background:transparent;font-size:24px;cursor:pointer}.name-dialog{width:min(92vw,420px);border:0;border-radius:10px;padding:26px;box-shadow:0 20px 60px #0005}.name-dialog label{display:block;font-weight:700}.name-dialog input{display:block;width:100%;margin-top:7px;padding:11px;border:1px solid #c8c6bd;border-radius:5px;font:inherit}.name-dialog p{color:#52616c}.name-dialog button{margin-top:15px;width:100%}@media(max-width:700px){.create-shell{width:min(100% - 20px,1080px);margin-top:15px}.hint-fields{grid-template-columns:1fr}.name-bar{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header class="topbar"><a href="index.html">מה הקשר?</a><span>יצירת חידה</span></header>
+  <main class="create-shell">
+    <section class="notice create-intro"><h1>יצירת חידה לדקל</h1><p>בנו ארבע קבוצות של ארבע מילים. אפשר לשמור טיוטה בכל שלב; רק חידה מלאה ותקינה אפשר לשלוח לדקל.</p></section>
+    <section id="creator-content" class="editor" hidden>
+      <div class="section-heading"><div><p class="eyebrow">חידה חדשה</p><h2>החידה של <span id="creator-name-heading"></span></h2></div><span id="creator-save-state" class="state">טיוטה לא נשמרה</span></div>
+      <div class="name-bar"><p>יוצר/ת: <strong id="creator-name"></strong></p><button id="change-name" class="secondary" type="button">החלפת שם</button></div>
+      <label class="wide-label">כותרת החידה<input id="puzzle-title-input" maxlength="80" placeholder="לדוגמה: החידה שלי"></label>
+      <div id="puzzle-hint-fields" class="hint-fields"><label>מילת רמז 1<input id="puzzle-hint-word-1" maxlength="40" list="puzzle-word-options" placeholder="מילה מהחידה"></label><label>מילת רמז 2<input id="puzzle-hint-word-2" maxlength="40" list="puzzle-word-options" placeholder="מילה מאותה קבוצה"></label><datalist id="puzzle-word-options"></datalist></div>
+      <div id="groups-editor" class="groups-editor"></div>
+      <p id="create-status" class="create-status" role="status" aria-live="polite"></p>
+      <div class="editor-actions"><button class="secondary" id="save-draft" type="button">שמירת טיוטה</button><button class="primary" id="submit-puzzle" type="button">פרסום לדקל</button></div>
+    </section>
+  </main>
+  <dialog id="name-dialog" class="name-dialog"><form id="name-form" method="dialog"><button class="dialog-close" type="button" aria-label="סגירה">×</button><h2>איך קוראים לך?</h2><p>השם יופיע רק לדקל יחד עם הטיוטה והחידות שתשלחו.</p><label for="creator-name-input">שם<input id="creator-name-input" maxlength="32" autocomplete="name" required placeholder="לדוגמה: דקל"></label><button class="primary" type="submit">המשך</button></form></dialog>
+  <template id="group-template"><article class="group-card"><div class="group-head"><h2>קבוצה <span class="group-number"></span></h2><input class="group-color" type="color" aria-label="צבע קבוצה"></div><label>שם הקבוצה<input class="group-title" maxlength="90" placeholder="מה הקשר?"></label><div class="word-inputs"></div></article></template>
+  <script src="js/firebase-config.js"></script>
+  <script type="module" src="js/create.js"></script>
+</body>
+</html>

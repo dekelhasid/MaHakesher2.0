@@ -8,6 +8,7 @@ export const CURRENT_PUZZLE = {
     { title: 'תוכנות היסטוריות לשיתוף ולצ׳אט', color: COLORS[3], words: ['טנגו', 'סקייפ', 'ICQ', 'וייבר'] }
   ]
 };
+
 export function validatePuzzle(puzzle) {
   if (!puzzle?.title?.trim() || !Array.isArray(puzzle.groups) || puzzle.groups.length !== 4) return 'חידה חייבת לכלול כותרת וארבע קבוצות.';
   const words = puzzle.groups.flatMap(group => group.words || []);
@@ -16,8 +17,9 @@ export function validatePuzzle(puzzle) {
   if (unique.size !== 16) return 'כל מילה בחידה חייבת להיות ייחודית.';
   if (puzzle.groups.some(group => !group.title?.trim())) return 'לכל קבוצה דרוש שם.';
   const hintWords = puzzle.hint?.words;
-  if (hintWords) {
-    if (!Array.isArray(hintWords) || hintWords.length !== 2 || hintWords.some(word => !String(word).trim())) return 'רמז חייב לכלול שתי מילים.';
+  const hasHint = Array.isArray(hintWords) && hintWords.some(word => String(word || '').trim());
+  if (hasHint) {
+    if (hintWords.length !== 2 || hintWords.some(word => !String(word).trim())) return 'רמז חייב לכלול שתי מילים.';
     const normalized = hintWords.map(word => String(word).trim().toLocaleLowerCase('he'));
     if (normalized[0] === normalized[1]) return 'שתי מילות הרמז חייבות להיות שונות.';
     const matchingGroup = puzzle.groups.find(group => group.words.map(word => String(word).trim().toLocaleLowerCase('he')).includes(normalized[0]) && group.words.map(word => String(word).trim().toLocaleLowerCase('he')).includes(normalized[1]));
@@ -25,4 +27,5 @@ export function validatePuzzle(puzzle) {
   }
   return null;
 }
+
 export function scramble(items) { const next = [...items]; for (let index = next.length - 1; index > 0; index -= 1) { const target = Math.floor(Math.random() * (index + 1)); [next[index], next[target]] = [next[target], next[index]]; } return next; }

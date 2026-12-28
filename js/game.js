@@ -73,8 +73,18 @@ function giveHint() {
   pair.forEach(tile => highlight(document.querySelector(`[data-id="${tile.id}"]`)));
   setStatus('הרמז סימן שתי מילים. אפשר להוסיף עוד שתיים ולשלוח את הבחירה.');
 }
+function guestPuzzleId(puzzleId) {
+  const key = `mahakesher.guest-id.${puzzleId}`;
+  let id = localStorage.getItem(key);
+  if (!id) {
+    id = crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    localStorage.setItem(key, id);
+  }
+  return id;
+}
 async function recordAttempt(solved) {
   const player = state.player; const result = { finished: true, solved, mistakes: state.mistakes, playerKind: player.kind, playerName: player.name || null, finishedAt: new Date().toISOString(), sessionId: resultId() };
+  if (player.kind !== 'named') result.guestPuzzleId = guestPuzzleId(state.puzzle.id);
   saveCompletedResult(result);
   try { await recordPlayerFinish(player, state.puzzle.id, result); } catch (error) { console.warn('Could not save personal result.', error); }
   try { await recordResult(state.puzzle.id, result); } catch (error) { console.warn('Could not save overall result.', error); }

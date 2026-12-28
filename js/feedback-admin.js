@@ -45,8 +45,14 @@ async function loadResults() {
       const card = document.createElement('article'); card.className = 'puzzle-item results-puzzle';
       const heading = document.createElement('h3'); heading.textContent = `${group.number ? `חידה ${group.number} · ` : ''}${group.title}`; card.append(heading);
       const successes = group.entries.filter(item => item.solved);
-      const guests = group.entries.filter(item => item.playerKind !== 'named' || !item.playerName?.trim());
-      const summary = document.createElement('p'); summary.className = 'result-summary'; summary.textContent = `${group.entries.length} ניסיונות שהסתיימו · ${successes.length} הצליחו · ${group.entries.length - successes.length} לא הצליחו · ${guests.length} אורחים`; card.append(summary);
+      const playerKeys = new Set();
+      let unidentified = 0;
+      group.entries.forEach(item => {
+        if (item.playerKind === 'named' && item.playerName?.trim()) playerKeys.add(`name:${item.playerName.trim().toLocaleLowerCase('he')}`);
+        else if (item.guestPuzzleId) playerKeys.add(`guest:${item.guestPuzzleId}`);
+        else unidentified += 1;
+      });
+      const summary = document.createElement('p'); summary.className = 'result-summary'; summary.textContent = `${group.entries.length} ניסיונות שהסתיימו · ${successes.length} הצליחו · ${playerKeys.size} שחקנים מזוהים בקירוב${unidentified ? ` · ${unidentified} ניסיונות ישנים ללא זיהוי שחקן` : ''}`; card.append(summary);
       const breakdown = document.createElement('p'); breakdown.className = 'result-summary'; breakdown.textContent = 'הצלחות לפי טעויות: ' + [0, 1, 2, 3, 4].map(count => `${count}: ${successes.filter(item => Number(item.mistakes) === count).length}`).join(' · '); card.append(breakdown);
       const attempts = document.createElement('div'); attempts.className = 'result-attempts';
       group.entries.filter(item => item.playerKind === 'named' && item.playerName?.trim()).forEach(item => {

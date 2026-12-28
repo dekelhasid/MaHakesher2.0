@@ -35,18 +35,21 @@ async function loadResults() {
     const groups = await Promise.all(Object.entries(puzzleById).map(async ([puzzleId, puzzle]) => {
       const results = await read(`stats/${puzzleId}`);
       const entries = Object.values(results || {})
-        .filter(item => item?.finished && item.playerKind === 'named' && item.playerName?.trim())
+        .filter(item => item?.finished)
         .sort((a, b) => String(b.finishedAt || '').localeCompare(String(a.finishedAt || '')));
       return { puzzleId, number: Number(puzzle.number || 0), title: puzzle.title || 'חידה ללא כותרת', entries };
     }));
     const visibleGroups = groups.filter(group => group.entries.length).sort((a, b) => b.number - a.number || b.puzzleId.localeCompare(a.puzzleId));
-    if (!visibleGroups.length) { target.innerHTML = '<p class="empty">עדיין אין תוצאות של שחקנים בעלי שם.</p>'; return; }
+    if (!visibleGroups.length) { target.innerHTML = '<p class="empty">עדיין אין תוצאות שמורות.</p>'; return; }
     visibleGroups.forEach(group => {
       const card = document.createElement('article'); card.className = 'puzzle-item results-puzzle';
       const heading = document.createElement('h3'); heading.textContent = `${group.number ? `חידה ${group.number} · ` : ''}${group.title}`; card.append(heading);
-      const summary = document.createElement('p'); summary.className = 'result-summary'; summary.textContent = `${group.entries.length} ניסיונות עם שם`; card.append(summary);
+      const successes = group.entries.filter(item => item.solved);
+      const guests = group.entries.filter(item => item.playerKind !== 'named' || !item.playerName?.trim());
+      const summary = document.createElement('p'); summary.className = 'result-summary'; summary.textContent = `${group.entries.length} ניסיונות שהסתיימו · ${successes.length} הצליחו · ${group.entries.length - successes.length} לא הצליחו · ${guests.length} אורחים`; card.append(summary);
+      const breakdown = document.createElement('p'); breakdown.className = 'result-summary'; breakdown.textContent = 'הצלחות לפי טעויות: ' + [0, 1, 2, 3, 4].map(count => `${count}: ${successes.filter(item => Number(item.mistakes) === count).length}`).join(' · '); card.append(breakdown);
       const attempts = document.createElement('div'); attempts.className = 'result-attempts';
-      group.entries.forEach(item => {
+      group.entries.filter(item => item.playerKind === 'named' && item.playerName?.trim()).forEach(item => {
         const row = document.createElement('div'); row.className = `result-item ${item.solved ? 'solved' : 'failed'}`;
         const name = document.createElement('p'); name.className = 'result-name'; name.textContent = item.playerName.trim(); row.append(name);
         const outcome = document.createElement('p'); outcome.className = `result-result ${item.solved ? 'solved' : 'failed'}`; outcome.textContent = `${Number(item.mistakes || 0)} טעויות`; row.append(outcome);

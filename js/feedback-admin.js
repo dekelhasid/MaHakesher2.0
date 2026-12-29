@@ -26,6 +26,45 @@ async function loadFeedback() {
   } catch { target.innerHTML = '<p class="empty">לא ניתן לטעון משובים. בדקו את כללי Firebase.</p>'; }
 }
 
+function showSolveOrders(group) {
+  const existing = $('#solve-orders-dialog');
+  if (existing) existing.remove();
+  const dialog = document.createElement('dialog');
+  dialog.id = 'solve-orders-dialog';
+  dialog.setAttribute('aria-labelledby', 'solve-orders-heading');
+  dialog.style.cssText = 'width:min(92vw,680px);max-height:85vh;overflow:auto;border:1px solid #d8d6cf;border-radius:10px;padding:24px;box-shadow:0 18px 60px #0005;text-align:right;direction:rtl';
+  const heading = document.createElement('h2');
+  heading.id = 'solve-orders-heading';
+  heading.textContent = `סדר פתרון · ${group.number ? `חידה ${group.number}` : group.title}`;
+  dialog.append(heading);
+  const successes = group.entries.filter(item => item.solved);
+  if (!successes.length) {
+    const empty = document.createElement('p');
+    empty.textContent = 'עדיין אין ניסיונות מוצלחים.';
+    dialog.append(empty);
+  }
+  successes.forEach(item => {
+    const row = document.createElement('div');
+    row.style.cssText = 'border:1px solid #d8d6cf;border-radius:7px;padding:12px;margin:10px 0;overflow-wrap:anywhere';
+    const name = document.createElement('strong');
+    name.textContent = `${item.playerKind === 'named' && item.playerName?.trim() ? item.playerName.trim() : 'אורח/ת'} · ${Number(item.mistakes || 0)} טעויות`;
+    const order = document.createElement('p');
+    order.style.margin = '8px 0 0';
+    order.textContent = Array.isArray(item.categoryOrder) && item.categoryOrder.length === 4 ? item.categoryOrder.join(' ← ') : 'סדר הקטגוריות לא נשמר בניסיון הזה.';
+    row.append(name, order);
+    dialog.append(row);
+  });
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'secondary';
+  close.textContent = 'סגירה';
+  close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  dialog.append(close);
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
 async function loadResults() {
   const target = $('#results-library');
   if (!target || !firebaseConfigured) return;
@@ -54,6 +93,7 @@ async function loadResults() {
       });
       const summary = document.createElement('p'); summary.className = 'result-summary'; summary.textContent = `${group.entries.length} ניסיונות שהסתיימו · ${successes.length} הצליחו · ${playerKeys.size} שחקנים מזוהים בקירוב${unidentified ? ` · ${unidentified} ניסיונות ישנים ללא זיהוי שחקן` : ''}`; card.append(summary);
       const breakdown = document.createElement('p'); breakdown.className = 'result-summary'; breakdown.textContent = 'הצלחות לפי טעויות: ' + [0, 1, 2, 3, 4].map(count => `${count}: ${successes.filter(item => Number(item.mistakes) === count).length}`).join(' · '); card.append(breakdown);
+      const ordersButton = document.createElement('button'); ordersButton.type = 'button'; ordersButton.className = 'secondary'; ordersButton.textContent = 'סדר פתרון הרביעיות'; ordersButton.addEventListener('click', () => showSolveOrders(group)); card.append(ordersButton);
       const attempts = document.createElement('div'); attempts.className = 'result-attempts';
       group.entries.filter(item => item.playerKind === 'named' && item.playerName?.trim()).forEach(item => {
         const row = document.createElement('div'); row.className = `result-item ${item.solved ? 'solved' : 'failed'}`;

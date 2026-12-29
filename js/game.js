@@ -85,6 +85,7 @@ function guestPuzzleId(puzzleId) {
 async function recordAttempt(solved) {
   const player = state.player; const result = { finished: true, solved, mistakes: state.mistakes, playerKind: player.kind, playerName: player.name || null, finishedAt: new Date().toISOString(), sessionId: resultId() };
   if (player.kind !== 'named') result.guestPuzzleId = guestPuzzleId(state.puzzle.id);
+  if (solved) result.categoryOrder = state.solved.map(index => state.puzzle.groups[index].title);
   saveCompletedResult(result);
   try { await recordPlayerFinish(player, state.puzzle.id, result); } catch (error) { console.warn('Could not save personal result.', error); }
   try { await recordResult(state.puzzle.id, result); } catch (error) { console.warn('Could not save overall result.', error); }
